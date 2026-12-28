@@ -1,0 +1,9 @@
+ANDHRA PRADESH STATE ELECTRICITY BOARD
+Consumer Name: Rama Devi
+Consumer Number: 1234567890
+Billing Month: November 2026
+Units Consumed: 214 kWh
+Bill Amount: Rs 1,486
+Due Date: 28 December 2026
+Late Payment Surcharge: Rs 75 after due date
+Meter Reading Date: 30 November 2026
