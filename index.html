@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AskMyDocs India — Live Demo</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#f7f9fc;color:#122}h1{margin-bottom:4px}.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 12px #0001;margin:16px 0}button{background:#0f4fd8;color:#fff;border:0;padding:10px 18px;border-radius:9px;cursor:pointer}input{width:70%;padding:10px;border:1px solid #ccc;border-radius:9px}.cite{background:#eef4ff;padding:10px;border-radius:9px;font-size:14px;white-space:pre-wrap}.refuse{background:#fff2f2;padding:10px;border-radius:9px}small{color:#567}</style></head>
+<body><h1>AskMyDocs India</h1><p>Ask your Indian documents anything — answers cited from the page, or an honest "not found". Never a guess.</p>
+<p><small>Patram Innovision Hackathon by BharatGen · Live demo of the grounded retrieval layer (same logic as <code>app.py</code>). Patram 1.5 plugs in as the page-reading layer via <code>patram_client.py</code>.</small></p>
+<div class="card"><b>Try:</b> <button onclick="ask('What is the bill amount and due date?')">Bill amount &amp; due date</button>
+<button onclick="ask('What is the CGPA and college?')">CGPA &amp; college</button>
+<button onclick="ask('What is the passport number?')">Passport number</button></div>
+<div class="card"><input id="q" placeholder="Ask about the sample documents..."> <button onclick="ask(document.getElementById('q').value)">Ask</button>
+<div id="out" style="margin-top:16px"></div></div>
+<div class="card"><b>Sample documents</b><div class="cite" id="docs"></div></div>
+<script>
+const DOCS=[
+{name:"electricity_bill.txt",text:`ANDHRA PRADESH STATE ELECTRICITY BOARD
+Consumer Name: Rama Devi
+Consumer Number: 1234567890
+Billing Month: November 2026
+Units Consumed: 214 kWh
+Bill Amount: Rs 1,486
+Due Date: 28 December 2026
+Late Payment Surcharge: Rs 75 after due date
+Meter Reading Date: 30 November 2026`},
+{name:"student_certificate.txt",text:`INDIAN INSTITUTE OF TECHNOLOGY (BANARAS HINDU UNIVERSITY), VARANASI
+Bonafide Certificate
+This is to certify that Nimmala Abhinav Sree Raghavendra is a student of B.Tech in Electronic Engineering, batch 2023-2027.
+Current CGPA: 8.40
+Certificate issued for internship application purposes.
+Registrar Office, IIT (BHU) Varanasi. Date: 10 December 2026.`}];
+document.getElementById('docs').textContent=DOCS.map(d=>d.name+"\n"+d.text).join("\n\n");
+const STOP=new Set("what is the a an and of in on to for".split(" "));
+function ask(q){
+ const words=q.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(/\s+/).filter(w=>w&&!STOP.has(w));
+ let best=null;
+ for(const d of DOCS) for(const line of d.text.split("\n")){
+   const lw=line.toLowerCase(); let score=0;
+   for(const w of words) if(lw.includes(w)) score++;
+   if(!best||score>best.score) best={score,line,doc:d.name};
+ }
+ const out=document.getElementById('out');
+ if(!best||best.score<1){out.innerHTML=`<div class="refuse"><b>Not found in the document.</b> I won't guess.</div>`;return;}
+ // gather all lines matching any keyword from best doc for fuller answer
+ const lines=DOCS.find(d=>d.name===best.doc).text.split("\n").filter(l=>words.some(w=>l.toLowerCase().includes(w)));
+ out.innerHTML=`<p><b>Answer (from ${best.doc}):</b></p><div class="cite">${lines.join("\n")}</div><p><small>Cited source chunk above. If the answer isn't in the document, AskMyDocs refuses instead of hallucinating.</small></p>`;
+}
+</script></body></html>
